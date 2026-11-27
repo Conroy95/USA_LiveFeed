@@ -12,7 +12,7 @@
     <header class="hud-header">
         <div class="hud-title">
             <span class="pulse-dot"></span>
-            <h1>J.A.R.V.I.S. // TACTICAL SURVEILLANCE GRID</h1>
+            <h1 id="hud-main-title">J.A.R.V.I.S. // TACTICAL SURVEILLANCE GRID</h1>
         </div>
         <div class="hud-meta">
             <span id="stream-count">ACTIVE FEEDS: 18</span>
@@ -43,10 +43,24 @@
         <div class="control-group">
             <label for="grid-cols">GRID WEERGAVE:</label>
             <select id="grid-cols">
-                <option value="3">3 Kolommen (Overzicht)</option>
+                <option value="3">3 Kolommen (1 Monitor - 2560x1440)</option>
+                <option value="6">6 Kolommen (Breedbeeld Span - 5120x1440)</option>
                 <option value="2">2 Kolommen (Groot)</option>
                 <option value="4">4 Kolommen (Compact)</option>
             </select>
+        </div>
+
+        <div class="control-group">
+            <label for="screen-mode">SCHERM MODUS:</label>
+            <select id="screen-mode">
+                <option value="all">Alle Streams (1-18)</option>
+                <option value="screen1">Monitor 1 (Streams 1-9)</option>
+                <option value="screen2">Monitor 2 (Streams 10-18)</option>
+            </select>
+        </div>
+
+        <div class="control-group ml-auto">
+            <button id="open-second-screen" class="hud-btn">🖥️ OPEN MONITOR 2 VENSTER</button>
         </div>
     </nav>
 
