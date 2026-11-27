@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. // USA Live Surveillance Grid</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="scanline"></div>
+    
+    <header class="hud-header">
+        <div class="hud-title">
+            <span class="pulse-dot"></span>
+            <h1>J.A.R.V.I.S. // TACTICAL SURVEILLANCE GRID</h1>
+        </div>
+        <div class="hud-meta">
+            <span id="stream-count">ACTIVE FEEDS: 18</span>
+            <span id="clock">00:00:00 UTC</span>
+        </div>
+    </header>
+
+    <nav class="hud-controls">
+        <div class="control-group">
+            <label for="sort-select">SORTEER OP:</label>
+            <select id="sort-select">
+                <option value="location">Locatie (Staat & Stad A-Z)</option>
+                <option value="west-east">Geografisch (West ➔ Oost)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="state-filter">FILTER STAAT:</label>
+            <select id="state-filter">
+                <option value="ALL">Alle Staten (18)</option>
+                <option value="California">California (1)</option>
+                <option value="Colorado">Colorado (1)</option>
+                <option value="Idaho">Idaho (2)</option>
+                <option value="Wyoming">Wyoming (14)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="grid-cols">GRID WEERGAVE:</label>
+            <select id="grid-cols">
+                <option value="3">3 Kolommen (Overzicht)</option>
+                <option value="2">2 Kolommen (Groot)</option>
+                <option value="4">4 Kolommen (Compact)</option>
+            </select>
+        </div>
+    </nav>
+
+    <main id="video-grid" class="video-grid cols-3"></main>
+
+    <script src="script.js"></script>
+</body>
+</html>
