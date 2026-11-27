@@ -23,11 +23,23 @@ const gridEl = document.getElementById("video-grid");
 const sortSelect = document.getElementById("sort-select");
 const stateFilter = document.getElementById("state-filter");
 const gridColsSelect = document.getElementById("grid-cols");
+const screenModeSelect = document.getElementById("screen-mode");
 const streamCountEl = document.getElementById("stream-count");
+const mainTitleEl = document.getElementById("hud-main-title");
+const secondScreenBtn = document.getElementById("open-second-screen");
+
+// Check of dit venster geopend is als Monitor 2 via URL parameter (?screen=2)
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get("screen") === "2") {
+    screenModeSelect.value = "screen2";
+    mainTitleEl.textContent = "J.A.R.V.I.S. // MONITOR 02 [AUXILIARY GRID]";
+    secondScreenBtn.style.display = "none";
+}
 
 function renderStreams() {
     const selectedState = stateFilter.value;
     const sortBy = sortSelect.value;
+    const screenMode = screenModeSelect.value;
 
     let filtered = streams.filter(s => selectedState === "ALL" || s.state === selectedState);
 
@@ -37,15 +49,30 @@ function renderStreams() {
         filtered.sort((a, b) => a.lon - b.lon);
     }
 
-    streamCountEl.textContent = `ACTIVE FEEDS: ${filtered.length}`;
+    // Behoud originele indexnummering voor duidelijkheid over 2 schermen
+    let indexedStreams = filtered.map((stream, idx) => ({ ...stream, globalIndex: idx + 1 }));
+
+    // Splits over Monitor 1 of Monitor 2
+    const half = Math.ceil(indexedStreams.length / 2);
+    if (screenMode === "screen1") {
+        indexedStreams = indexedStreams.slice(0, half);
+        mainTitleEl.textContent = "J.A.R.V.I.S. // MONITOR 01 [PRIMARY GRID]";
+    } else if (screenMode === "screen2") {
+        indexedStreams = indexedStreams.slice(half);
+        mainTitleEl.textContent = "J.A.R.V.I.S. // MONITOR 02 [AUXILIARY GRID]";
+    } else {
+        mainTitleEl.textContent = "J.A.R.V.I.S. // TACTICAL SURVEILLANCE GRID";
+    }
+
+    streamCountEl.textContent = `SHOWING FEEDS: ${indexedStreams.length}`;
     gridEl.innerHTML = "";
 
-    filtered.forEach((stream, index) => {
+    indexedStreams.forEach((stream) => {
         const card = document.createElement("article");
         card.className = "stream-card";
         card.innerHTML = `
             <div class="card-header">
-                <span class="loc-badge">[${String(index + 1).padStart(2, '0')}] ${stream.state.toUpperCase()} // ${stream.city.toUpperCase()}</span>
+                <span class="loc-badge">[${String(stream.globalIndex).padStart(2, '0')}] ${stream.state.toUpperCase()} // ${stream.city.toUpperCase()}</span>
                 <span class="coords">${stream.lat.toFixed(2)}°N, ${Math.abs(stream.lon).toFixed(2)}°W</span>
             </div>
             <div class="video-wrapper">
@@ -65,9 +92,20 @@ function renderStreams() {
     });
 }
 
+// Open tweede venster voor Monitor 2 en zet Monitor 1 automatisch op streams 1-9
+secondScreenBtn.addEventListener("click", () => {
+    screenModeSelect.value = "screen1";
+    renderStreams();
+
+    const secondUrl = new URL(window.location.href);
+    secondUrl.searchParams.set("screen", "2");
+    window.open(secondUrl.toString(), "JarvisMonitor2", "width=2560,height=1440,left=2560,top=0");
+});
+
 // Event listeners
 sortSelect.addEventListener("change", renderStreams);
 stateFilter.addEventListener("change", renderStreams);
+screenModeSelect.addEventListener("change", renderStreams);
 gridColsSelect.addEventListener("change", (e) => {
     gridEl.className = `video-grid cols-${e.target.value}`;
 });
