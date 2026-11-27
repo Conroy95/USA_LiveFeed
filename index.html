@@ -3,68 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S. // USA Live Surveillance Grid</title>
+    <title>J.A.R.V.I.S. // USA Cams</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="scanline"></div>
-    
-    <header class="hud-header">
-        <div class="hud-title">
-            <span class="pulse-dot"></span>
-            <h1 id="hud-main-title">J.A.R.V.I.S. // TACTICAL SURVEILLANCE GRID</h1>
-        </div>
-        <div class="hud-meta">
-            <span id="stream-count">ACTIVE FEEDS: 18</span>
-            <span id="clock">00:00:00 UTC</span>
+    <header class="top-bar">
+        <h1 id="title">J.A.R.V.I.S. // USA LIVESTREAMS</h1>
+        <div class="controls">
+            <label>
+                Scherm:
+                <select id="screen-select">
+                    <option value="all">Alle (1-18)</option>
+                    <option value="left">Monitor 1: Links (1-9)</option>
+                    <option value="right">Monitor 2: Rechts (10-18)</option>
+                </select>
+            </label>
+
+            <label>
+                Kolommen:
+                <select id="cols-select">
+                    <option value="3">3 kolommen (3x3 op 2560x1440)</option>
+                    <option value="2">2 kolommen (Groot)</option>
+                    <option value="4">4 kolommen (Klein)</option>
+                </select>
+            </label>
+
+            <label>
+                Volgorde:
+                <select id="sort-select">
+                    <option value="location">Locatie (Staat & Stad)</option>
+                    <option value="west-east">West naar Oost</option>
+                </select>
+            </label>
         </div>
     </header>
 
-    <nav class="hud-controls">
-        <div class="control-group">
-            <label for="sort-select">SORTEER OP:</label>
-            <select id="sort-select">
-                <option value="location">Locatie (Staat & Stad A-Z)</option>
-                <option value="west-east">Geografisch (West ➔ Oost)</option>
-            </select>
-        </div>
-
-        <div class="control-group">
-            <label for="state-filter">FILTER STAAT:</label>
-            <select id="state-filter">
-                <option value="ALL">Alle Staten (18)</option>
-                <option value="California">California (1)</option>
-                <option value="Colorado">Colorado (1)</option>
-                <option value="Idaho">Idaho (2)</option>
-                <option value="Wyoming">Wyoming (14)</option>
-            </select>
-        </div>
-
-        <div class="control-group">
-            <label for="grid-cols">GRID WEERGAVE:</label>
-            <select id="grid-cols">
-                <option value="3">3 Kolommen (1 Monitor - 2560x1440)</option>
-                <option value="6">6 Kolommen (Breedbeeld Span - 5120x1440)</option>
-                <option value="2">2 Kolommen (Groot)</option>
-                <option value="4">4 Kolommen (Compact)</option>
-            </select>
-        </div>
-
-        <div class="control-group">
-            <label for="screen-mode">SCHERM MODUS:</label>
-            <select id="screen-mode">
-                <option value="all">Alle Streams (1-18)</option>
-                <option value="screen1">Monitor 1 (Streams 1-9)</option>
-                <option value="screen2">Monitor 2 (Streams 10-18)</option>
-            </select>
-        </div>
-
-        <div class="control-group ml-auto">
-            <button id="open-second-screen" class="hud-btn">🖥️ OPEN MONITOR 2 VENSTER</button>
-        </div>
-    </nav>
-
-    <main id="video-grid" class="video-grid cols-3"></main>
+    <main id="grid" class="grid cols-3"></main>
 
     <script src="script.js"></script>
 </body>
