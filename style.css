@@ -5,10 +5,10 @@
 }
 
 body {
-    background: #060b11;
-    color: #f0f9ff;
+    background: #050a0f;
+    color: #e6f7ff;
     font-family: Arial, Helvetica, sans-serif;
-    padding: 12px;
+    padding: 10px;
 }
 
 .top-bar {
@@ -17,11 +17,25 @@ body {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    background: #0d1b2a;
+    background: #0b1826;
     border: 1px solid #00e5ff;
     padding: 10px 16px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     border-radius: 6px;
+}
+
+.title-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    background: #00e5ff;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #00e5ff;
 }
 
 h1 {
@@ -30,29 +44,40 @@ h1 {
     letter-spacing: 1px;
 }
 
+.badge {
+    background: #122b44;
+    border: 1px solid #00e5ff;
+    color: #ffb703;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
 .controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
+    align-items: center;
+    gap: 14px;
 }
 
 label {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: bold;
-    color: #e0f7fa;
+    color: #d8f3ff;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
-select {
+select, button {
     color-scheme: dark;
     background-color: #07111c;
     color: #ffffff;
     border: 2px solid #00e5ff;
     padding: 6px 10px;
     border-radius: 4px;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: bold;
     cursor: pointer;
 }
@@ -62,41 +87,62 @@ select option {
     color: #ffffff;
 }
 
+button:hover {
+    background: #00e5ff;
+    color: #000000;
+}
+
+/* Grid indeling voor 1 monitor (2560px) en 2 monitoren (5120px) */
 .grid {
     display: grid;
-    gap: 12px;
+    gap: 10px;
 }
 
 .cols-2 { grid-template-columns: repeat(2, 1fr); }
 .cols-3 { grid-template-columns: repeat(3, 1fr); }
 .cols-4 { grid-template-columns: repeat(4, 1fr); }
+.cols-6 { grid-template-columns: repeat(6, 1fr); }
 
-@media (max-width: 900px) {
-    .cols-3, .cols-4 { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 600px) {
-    .cols-2, .cols-3, .cols-4 { grid-template-columns: 1fr; }
+/* Auto mode: past zich aan aan schermbreedte */
+.cols-auto { grid-template-columns: repeat(3, 1fr); }
+
+@media (min-width: 3400px) {
+    /* Zodra venster breder is dan 1 monitor (bijv. uitgerekt naar 5120px) -> 6 kolommen */
+    .cols-auto { grid-template-columns: repeat(6, 1fr); }
 }
 
+@media (max-width: 1200px) {
+    .cols-auto, .cols-6, .cols-4 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 700px) {
+    .cols-auto, .cols-6, .cols-4, .cols-3, .cols-2 { grid-template-columns: 1fr; }
+}
+
+/* Video Kaarten */
 .card {
-    background: #0d1b2a;
-    border: 1px solid #1e4263;
-    border-radius: 6px;
+    background: #0b1826;
+    border: 1px solid #1b3b5a;
+    border-radius: 5px;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
 .card-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 10px;
-    background: #122942;
-    font-size: 0.8rem;
+    padding: 5px 8px;
+    background: #102438;
+    font-size: 0.78rem;
+    gap: 6px;
 }
 
 .loc {
     color: #ffb703;
     font-weight: bold;
+    white-space: nowrap;
 }
 
 .cam-name {
@@ -104,7 +150,22 @@ select option {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 55%;
+    flex: 1;
+    text-align: right;
+}
+
+.hide-btn {
+    background: #2b1118;
+    border: 1px solid #ff4d6d;
+    color: #ff4d6d;
+    padding: 1px 6px;
+    font-size: 0.75rem;
+    border-radius: 3px;
+}
+
+.hide-btn:hover {
+    background: #ff4d6d;
+    color: #ffffff;
 }
 
 .video-box {
@@ -114,7 +175,8 @@ select option {
     background: #000;
 }
 
-.video-box iframe {
+.video-box iframe,
+.video-box > div {
     position: absolute;
     top: 0;
     left: 0;
