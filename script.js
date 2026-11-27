@@ -25,6 +25,14 @@ const colsSelect = document.getElementById("cols-select");
 const sortSelect = document.getElementById("sort-select");
 const titleEl = document.getElementById("title");
 
+function clearGridAndIframes() {
+    grid.querySelectorAll("iframe").forEach((frame) => {
+        frame.src = "about:blank";
+        frame.remove();
+    });
+    grid.innerHTML = "";
+}
+
 function getSortedStreams() {
     const list = [...streams];
     if (sortSelect.value === "west-east") {
@@ -40,6 +48,8 @@ function getSortedStreams() {
 }
 
 function render() {
+    clearGridAndIframes();
+
     const sorted = getSortedStreams();
     const mode = screenSelect.value;
 
@@ -55,25 +65,30 @@ function render() {
     }
 
     grid.className = `grid cols-${colsSelect.value}`;
-    grid.innerHTML = "";
 
     visible.forEach((s) => {
         const card = document.createElement("div");
         card.className = "card";
-        card.innerHTML = `
-            <div class="card-top">
-                <span class="loc">#${String(s.num).padStart(2, "0")} ${s.state}, ${s.city}</span>
-                <span class="cam-name" title="${s.title}">${s.title}</span>
-            </div>
-            <div class="video-box">
-                <iframe
-                    src="https://www.youtube.com/embed/${s.id}?autoplay=1&mute=1&playsinline=1&rel=0"
-                    title="${s.title}"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowfullscreen>
-                </iframe>
-            </div>
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+        top.innerHTML = `
+            <span class="loc">#${String(s.num).padStart(2, "0")} ${s.state}, ${s.city}</span>
+            <span class="cam-name" title="${s.title}">${s.title}</span>
         `;
+
+        const box = document.createElement("div");
+        box.className = "video-box";
+
+        const iframe = document.createElement("iframe");
+        iframe.src = `https://www.youtube.com/embed/${s.id}?autoplay=1&mute=1&playsinline=1&rel=0`;
+        iframe.title = s.title;
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        iframe.allowFullscreen = true;
+
+        box.appendChild(iframe);
+        card.appendChild(top);
+        card.appendChild(box);
         grid.appendChild(card);
     });
 }
