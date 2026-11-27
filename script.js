@@ -20,81 +20,137 @@ const streams = [
 ];
 
 const grid = document.getElementById("grid");
-const screenSelect = document.getElementById("screen-select");
-const colsSelect = document.getElementById("cols-select");
+const stateFilter = document.getElementById("state-filter");
 const sortSelect = document.getElementById("sort-select");
-const titleEl = document.getElementById("title");
+const colsSelect = document.getElementById("cols-select");
+const counterEl = document.getElementById("counter");
+const resetBtn = document.getElementById("reset-btn");
 
-function clearGridAndIframes() {
-    grid.querySelectorAll("iframe").forEach((frame) => {
-        frame.src = "about:blank";
-        frame.remove();
+// Onthoud geblokkeerde of verborgen video ID's
+const blockedIds = new Set(JSON.parse(localStorage.getItem("jarvis_blocked_cams") || "[]"));
+let ytApiReady = false;
+let players = [];
+
+function saveBlocked() {
+    localStorage.setItem("jarvis_blocked_cams", JSON.stringify([...blockedIds]));
+}
+
+function updateCounter() {
+    const visibleCards = grid.querySelectorAll(".card").length;
+    counterEl.textContent = `ACTIEF: ${visibleCards}`;
+}
+
+function removeStreamCard(id, cardEl) {
+    blockedIds.add(id);
+    saveBlocked();
+    if (cardEl && cardEl.parentNode) {
+        cardEl.remove();
+    }
+    updateCounter();
+}
+
+function destroyPlayers() {
+    players.forEach((p) => {
+        try { p.destroy(); } catch (e) {}
     });
+    players = [];
     grid.innerHTML = "";
 }
 
-function getSortedStreams() {
-    const list = [...streams];
+function render() {
+    destroyPlayers();
+    grid.className = `grid cols-${colsSelect.value}`;
+
+    const selectedState = stateFilter.value;
+    let filtered = streams.filter((s) => {
+        if (blockedIds.has(s.id)) return false;
+        return selectedState === "ALL" || s.state === selectedState;
+    });
+
     if (sortSelect.value === "west-east") {
-        list.sort((a, b) => a.lon - b.lon);
+        filtered.sort((a, b) => a.lon - b.lon);
     } else {
-        list.sort((a, b) =>
+        filtered.sort((a, b) =>
             a.state.localeCompare(b.state) ||
             a.city.localeCompare(b.city) ||
             a.title.localeCompare(b.title)
         );
     }
-    return list.map((item, idx) => ({ ...item, num: idx + 1 }));
-}
 
-function render() {
-    clearGridAndIframes();
-
-    const sorted = getSortedStreams();
-    const mode = screenSelect.value;
-
-    let visible = sorted;
-    if (mode === "left") {
-        visible = sorted.slice(0, 9);
-        titleEl.textContent = "J.A.R.V.I.S. // MONITOR 1 (1–9)";
-    } else if (mode === "right") {
-        visible = sorted.slice(9, 18);
-        titleEl.textContent = "J.A.R.V.I.S. // MONITOR 2 (10–18)";
-    } else {
-        titleEl.textContent = "J.A.R.V.I.S. // ALLE LIVESTREAMS (1–18)";
-    }
-
-    grid.className = `grid cols-${colsSelect.value}`;
-
-    visible.forEach((s) => {
+    filtered.forEach((s, index) => {
         const card = document.createElement("div");
         card.className = "card";
 
-        const top = document.createElement("div");
-        top.className = "card-top";
-        top.innerHTML = `
-            <span class="loc">#${String(s.num).padStart(2, "0")} ${s.state}, ${s.city}</span>
-            <span class="cam-name" title="${s.title}">${s.title}</span>
+        const playerId = `yt-player-${s.id}`;
+        card.innerHTML = `
+            <div class="card-top">
+                <span class="loc">#${String(index + 1).padStart(2, "0")} ${s.state}, ${s.city}</span>
+                <span class="cam-name" title="${s.title}">${s.title}</span>
+                <button type="button" class="hide-btn" title="Verberg stream">✕</button>
+            </div>
+            <div class="video-box">
+                <div id="${playerId}"></div>
+            </div>
         `;
 
-        const box = document.createElement("div");
-        box.className = "video-box";
+        card.querySelector(".hide-btn").addEventListener("click", () => {
+            removeStreamCard(s.id, card);
+        });
 
-        const iframe = document.createElement("iframe");
-        iframe.src = `https://www.youtube.com/embed/${s.id}?autoplay=1&mute=1&playsinline=1&rel=0`;
-        iframe.title = s.title;
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-        iframe.allowFullscreen = true;
-
-        box.appendChild(iframe);
-        card.appendChild(top);
-        card.appendChild(box);
         grid.appendChild(card);
+
+        if (ytApiReady) {
+            createPlayer(s.id, playerId, card);
+        }
     });
+
+    updateCounter();
 }
 
-screenSelect.addEventListener("change", render);
-colsSelect.addEventListener("change", render);
-sortSelect.addEventListener("change", render);
+function createPlayer(videoId, elementId, cardEl) {
+    const player = new YT.Player(elementId, {
+        videoId: videoId,
+        playerVars: {
+            autoplay: 1,
+            mute: 1,
+            playsinline: 1,
+            rel: 0,
+            origin: window.location.origin
+        },
+        events: {
+            onError: (event) => {
+                // Foutcodes 100, 101, 150 = video bestaat niet of mag niet ingesloten worden
+                if ([100, 101, 150].includes(event.data)) {
+                    removeStreamCard(videoId, cardEl);
+                }
+            }
+        }
+    });
+    players.push(player);
+}
 
-render();
+// Wordt automatisch aangeroepen door YouTube API zodra geladen
+window.onYouTubeIframeAPIReady = function () {
+    ytApiReady = true;
+    render();
+};
+
+stateFilter.addEventListener("change", render);
+sortSelect.addEventListener("change", render);
+colsSelect.addEventListener("change", () => {
+    grid.className = `grid cols-${colsSelect.value}`;
+});
+
+resetBtn.addEventListener("click", () => {
+    blockedIds.clear();
+    saveBlocked();
+    render();
+});
+
+// Fallback als YouTube API trager laadt
+setTimeout(() => {
+    if (!ytApiReady && window.YT && window.YT.Player) {
+        ytApiReady = true;
+        render();
+    }
+}, 1500);
