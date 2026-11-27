@@ -1,5 +1,9 @@
 const streams = [
     { id: "q6qjQWJETVY", title: "Strawberry General Store", city: "Strawberry", state: "California", lon: -120.008 },
+    { id: "yImwm-Wc8NA", title: "Boulder Cam (Pearl St & Flatirons)", city: "Boulder", state: "Colorado", lon: -105.270 },
+    { id: "R3nGpwWDAHg", title: "Eye on Downtown Fort Morgan", city: "Fort Morgan", state: "Colorado", lon: -103.800 },
+    { id: "SNvppiU1-IM", title: "Grand Avenue Bridge Camera", city: "Glenwood Springs", state: "Colorado", lon: -107.325 },
+    { id: "7PxWJUSRCl8", title: "Grand Lake Town Park & RMNP", city: "Grand Lake", state: "Colorado", lon: -105.823 },
     { id: "M86efCDrI2s", title: "Telluride Main Street", city: "Telluride", state: "Colorado", lon: -107.812 },
     { id: "W0cQdnoFR3A", title: "River Retreat Lodge", city: "Swan Valley", state: "Idaho", lon: -111.346 },
     { id: "r-7zA9fAg1c", title: "Thistle Dew Cabin", city: "Victor / Driggs", state: "Idaho", lon: -111.111 },
@@ -26,7 +30,6 @@ const colsSelect = document.getElementById("cols-select");
 const counterEl = document.getElementById("counter");
 const resetBtn = document.getElementById("reset-btn");
 
-// Onthoud geblokkeerde of verborgen video ID's
 const blockedIds = new Set(JSON.parse(localStorage.getItem("jarvis_blocked_cams") || "[]"));
 let ytApiReady = false;
 let players = [];
@@ -119,7 +122,6 @@ function createPlayer(videoId, elementId, cardEl) {
         },
         events: {
             onError: (event) => {
-                // Foutcodes 100, 101, 150 = video bestaat niet of mag niet ingesloten worden
                 if ([100, 101, 150].includes(event.data)) {
                     removeStreamCard(videoId, cardEl);
                 }
@@ -129,7 +131,6 @@ function createPlayer(videoId, elementId, cardEl) {
     players.push(player);
 }
 
-// Wordt automatisch aangeroepen door YouTube API zodra geladen
 window.onYouTubeIframeAPIReady = function () {
     ytApiReady = true;
     render();
@@ -147,7 +148,6 @@ resetBtn.addEventListener("click", () => {
     render();
 });
 
-// Fallback als YouTube API trager laadt
 setTimeout(() => {
     if (!ytApiReady && window.YT && window.YT.Player) {
         ytApiReady = true;
