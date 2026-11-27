@@ -3,56 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S. // USA Tactical Grid</title>
+    <title>J.A.R.V.I.S. // COMMAND CENTER</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="usa-stripe"></div>
+    <div class="ambient-glow"></div>
 
-    <header class="top-bar">
-        <div class="title-box">
-            <span class="dot"></span>
-            <span class="usa-tag">★ USA</span>
-            <h1>J.A.R.V.I.S. // TACTICAL LIVE GRID</h1>
-            <span id="counter" class="badge">ACTIEF: 40</span>
+    <header class="cmd-header">
+        <div class="cmd-brand">
+            <div class="arc-ring"></div>
+            <div>
+                <div class="cmd-sub">STARK INDUSTRIES // NORTH AMERICA TELEMETRY</div>
+                <h1>J.A.R.V.I.S. COMMAND CENTER</h1>
+            </div>
+            <span id="counter" class="cmd-stat">FEEDS: 0</span>
         </div>
 
-        <div class="controls">
+        <div class="cmd-controls">
             <label for="state-filter">
-                Staat:
+                SECTOR
                 <select id="state-filter">
-                    <option value="ALL">Alle Staten (40)</option>
-                    <option value="Arizona">Arizona (3)</option>
-                    <option value="California">California (6)</option>
-                    <option value="Colorado">Colorado (6)</option>
-                    <option value="Idaho">Idaho (2)</option>
-                    <option value="Montana">Montana (1)</option>
-                    <option value="South Dakota">South Dakota (2)</option>
-                    <option value="Utah">Utah (3)</option>
-                    <option value="Wyoming">Wyoming (17)</option>
+                    <option value="ALL">Alle Sectoren</option>
+                    <option value="Arizona">Arizona</option>
+                    <option value="California">California</option>
+                    <option value="Colorado">Colorado</option>
+                    <option value="Idaho">Idaho</option>
+                    <option value="Montana">Montana</option>
+                    <option value="South Dakota">South Dakota</option>
+                    <option value="Utah">Utah</option>
+                    <option value="Wyoming">Wyoming</option>
                 </select>
             </label>
 
             <label for="sort-select">
-                Volgorde:
+                ORDENING
                 <select id="sort-select">
-                    <option value="location">Staat & Stad (A-Z)</option>
-                    <option value="west-east">West naar Oost</option>
+                    <option value="location">Staat &amp; Stad</option>
+                    <option value="west-east">West ➔ Oost</option>
                 </select>
             </label>
 
             <label for="cols-select">
-                Scherm:
+                MATRIX
                 <select id="cols-select">
-                    <option value="auto">Auto (4 op 1 scherm / 8 over 2 schermen)</option>
-                    <option value="8">8 kolommen (5120x1440 Dual Screen)</option>
-                    <option value="6">6 kolommen (Breed)</option>
-                    <option value="4">4 kolommen (2560x1440 Compact)</option>
-                    <option value="3">3 kolommen (Standaard)</option>
+                    <option value="auto">Auto (1x 2560 / 2x 5120)</option>
+                    <option value="8">8 Kolommen (Dual 5120)</option>
+                    <option value="6">6 Kolommen (Breed)</option>
+                    <option value="4">4 Kolommen (Tactisch)</option>
+                    <option value="3">3 Kolommen (Focus)</option>
                 </select>
             </label>
 
-            <button id="reset-btn" type="button" title="Herstel verborgen streams">↺ Herstel</button>
+            <button id="reset-btn" type="button" title="Herstel verborgen feeds">RESET</button>
         </div>
     </header>
 
