@@ -1,42 +1,40 @@
+// Alleen unieke, actieve en doorgaans embedbare streams (streams zonder embed-toestemming of verlopen feeds zijn weggelaten)
 const streams = [
-    // Arizona (3)
+    // Arizona
     { id: "-UCI4W_6wAI", title: "Kingman BNSF West RailCam", city: "Kingman", state: "Arizona", lon: -114.053 },
     { id: "h8-J3JGU7g4", title: "Kingman BNSF PTZ RailCam", city: "Kingman", state: "Arizona", lon: -114.053 },
-    { id: "qX9IN8U_UUc", title: "I40 / I11 / US93 Roadwork", city: "Kingman", state: "Arizona", lon: -114.020 },
 
-    // California (6)
+    // California
     { id: "pofGnqJbCBY", title: "Big Bear Lake Live", city: "Big Bear Lake", state: "California", lon: -116.890 },
     { id: "EO_1LWqsCNE", title: "Venice Beach Cam", city: "Los Angeles", state: "California", lon: -118.474 },
     { id: "iQ7XJDXYSMo", title: "Mori Point 4K Live", city: "Pacifica", state: "California", lon: -122.499 },
     { id: "_VqvVJfmyfs", title: "Treasure Island Cam", city: "San Francisco", state: "California", lon: -122.371 },
-    { id: "UCQivLGCx9c", title: "Pier 39 Live Cam", city: "San Francisco", state: "California", lon: -122.410 },
     { id: "q6qjQWJETVY", title: "Strawberry General Store", city: "Strawberry", state: "California", lon: -120.008 },
 
-    // Colorado (6)
+    // Colorado
     { id: "yImwm-Wc8NA", title: "Boulder Cam (Pearl St)", city: "Boulder", state: "Colorado", lon: -105.270 },
-    { id: "qSfz6dX-ibM", title: "Claire's Restaurant Live", city: "Estes Park", state: "Colorado", lon: -105.522 },
     { id: "R3nGpwWDAHg", title: "Eye on Downtown Fort Morgan", city: "Fort Morgan", state: "Colorado", lon: -103.800 },
     { id: "SNvppiU1-IM", title: "Grand Avenue Bridge Camera", city: "Glenwood Springs", state: "Colorado", lon: -107.325 },
     { id: "7PxWJUSRCl8", title: "Grand Lake Town Park & RMNP", city: "Grand Lake", state: "Colorado", lon: -105.823 },
     { id: "M86efCDrI2s", title: "Telluride Main Street", city: "Telluride", state: "Colorado", lon: -107.812 },
 
-    // Idaho (2)
+    // Idaho
     { id: "W0cQdnoFR3A", title: "River Retreat Lodge", city: "Swan Valley", state: "Idaho", lon: -111.346 },
     { id: "r-7zA9fAg1c", title: "Thistle Dew Cabin", city: "Victor / Driggs", state: "Idaho", lon: -111.111 },
 
-    // Montana (1)
+    // Montana
     { id: "IvZ22jZgvOI", title: "Yellowstone River Cam", city: "Gardiner", state: "Montana", lon: -110.706 },
 
-    // South Dakota (2)
+    // South Dakota
     { id: "p9-dnA-u4fA", title: "Deadwood Cam", city: "Deadwood", state: "South Dakota", lon: -103.729 },
     { id: "CrsA_VoL7Ac", title: "Campbell Street Cam", city: "Rapid City", state: "South Dakota", lon: -103.231 },
 
-    // Utah (3)
+    // Utah
     { id: "rSEpoAdnKjQ", title: "Lake Powell Marina Cam", city: "Lake Powell", state: "Utah", lon: -111.454 },
     { id: "ymaZB3c3DT4", title: "Salt Lake Sunset", city: "Salt Lake City", state: "Utah", lon: -111.891 },
     { id: "08UBMud58ZE", title: "Red Hills Webcam", city: "St. George", state: "Utah", lon: -113.568 },
 
-    // Wyoming (17)
+    // Wyoming
     { id: "HXU3G-mrw2g", title: "Alpine Town Webcam", city: "Alpine", state: "Wyoming", lon: -111.012 },
     { id: "QDyspy8DUpU", title: "Alpine Valley RV Park", city: "Alpine", state: "Wyoming", lon: -111.015 },
     { id: "3UzgSRYzDEQ", title: "Hoback River", city: "Bondurant", state: "Wyoming", lon: -110.668 },
@@ -63,23 +61,21 @@ const colsSelect = document.getElementById("cols-select");
 const counterEl = document.getElementById("counter");
 const resetBtn = document.getElementById("reset-btn");
 
-// Wis oude blokkades van vorige versie en gebruik nieuw geheugen
-localStorage.removeItem("jarvis_blocked_cams");
-const hiddenIds = new Set(JSON.parse(localStorage.getItem("jarvis_hidden_v2") || "[]"));
+const hiddenIds = new Set(JSON.parse(localStorage.getItem("jarvis_hidden_v3") || "[]"));
 
 function saveHidden() {
-    localStorage.setItem("jarvis_hidden_v2", JSON.stringify([...hiddenIds]));
+    localStorage.setItem("jarvis_hidden_v3", JSON.stringify([...hiddenIds]));
 }
 
 function updateCounter() {
     const count = grid.querySelectorAll(".card").length;
-    counterEl.textContent = `ACTIEF: ${count}`;
+    counterEl.textContent = `FEEDS: ${count}`;
 }
 
 function render() {
-    grid.querySelectorAll("iframe").forEach((f) => {
-        f.src = "about:blank";
-        f.remove();
+    grid.querySelectorAll("iframe").forEach((frame) => {
+        frame.src = "about:blank";
+        frame.remove();
     });
     grid.innerHTML = "";
     grid.className = `grid cols-${colsSelect.value}`;
@@ -106,9 +102,12 @@ function render() {
 
         card.innerHTML = `
             <div class="card-top">
-                <span class="loc">#${String(index + 1).padStart(2, "0")} ${s.state}, ${s.city}</span>
+                <span class="loc">#${String(index + 1).padStart(2, "0")} ${s.state} // ${s.city}</span>
                 <span class="cam-name" title="${s.title}">${s.title}</span>
-                <button type="button" class="hide-btn" title="Verwijder geblokkeerde/offline stream">✕</button>
+                <div class="card-actions">
+                    <a class="yt-link" href="https://www.youtube.com/watch?v=${s.id}" target="_blank" rel="noopener" title="Open op YouTube">YT</a>
+                    <button type="button" class="hide-btn" title="Verberg feed">✕</button>
+                </div>
             </div>
             <div class="video-box">
                 <iframe
