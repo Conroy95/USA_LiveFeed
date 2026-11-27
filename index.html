@@ -3,43 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S. // USA Cams</title>
+    <title>J.A.R.V.I.S. // USA Surveillance Grid</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header class="top-bar">
-        <h1 id="title">J.A.R.V.I.S. // USA LIVESTREAMS</h1>
-        <div class="controls">
-            <label for="screen-select">
-                Scherm:
-                <select id="screen-select">
-                    <option value="all">Alle (1-18)</option>
-                    <option value="left">Monitor 1: Links (1-9)</option>
-                    <option value="right">Monitor 2: Rechts (10-18)</option>
-                </select>
-            </label>
+        <div class="title-box">
+            <span class="dot"></span>
+            <h1>J.A.R.V.I.S. // USA LIVE GRID</h1>
+            <span id="counter" class="badge">ACTIEF: 18</span>
+        </div>
 
-            <label for="cols-select">
-                Kolommen:
-                <select id="cols-select">
-                    <option value="3">3 kolommen (3x3 op 2560x1440)</option>
-                    <option value="2">2 kolommen (Groot)</option>
-                    <option value="4">4 kolommen (Klein)</option>
+        <div class="controls">
+            <label for="state-filter">
+                Locatie filter:
+                <select id="state-filter">
+                    <option value="ALL">Alle Staten (18)</option>
+                    <option value="California">California (1)</option>
+                    <option value="Colorado">Colorado (1)</option>
+                    <option value="Idaho">Idaho (2)</option>
+                    <option value="Wyoming">Wyoming (14)</option>
                 </select>
             </label>
 
             <label for="sort-select">
                 Volgorde:
                 <select id="sort-select">
-                    <option value="location">Locatie (Staat & Stad)</option>
+                    <option value="location">Staat & Stad (A-Z)</option>
                     <option value="west-east">West naar Oost</option>
                 </select>
             </label>
+
+            <label for="cols-select">
+                Scherm / Kolommen:
+                <select id="cols-select">
+                    <option value="auto">Auto (3 op 1 scherm / 6 over 2 schermen)</option>
+                    <option value="6">6 kolommen (5120x1440 Dual Screen)</option>
+                    <option value="4">4 kolommen</option>
+                    <option value="3">3 kolommen (2560x1440 Single Screen)</option>
+                    <option value="2">2 kolommen (Groot)</option>
+                </select>
+            </label>
+
+            <button id="reset-btn" type="button" title="Herstel handmatig verborgen streams">↺ Herstel</button>
         </div>
     </header>
 
-    <main id="grid" class="grid cols-3"></main>
+    <main id="grid" class="grid cols-auto"></main>
 
+    <script src="https://www.youtube.com/iframe_api"></script>
     <script src="script.js"></script>
 </body>
 </html>
