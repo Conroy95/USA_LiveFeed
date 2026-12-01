@@ -7,6 +7,7 @@
     --cyan-dim: rgba(0, 240, 255, 0.25);
     --amber: #ffaa00;
     --green: #00ff66;
+    --danger: #ff3b5c;
     --text: #e6f7ff;
     --muted: #6c8ea3;
 }
@@ -17,14 +18,19 @@
     padding: 0;
 }
 
-body {
+html, body {
     background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+body {
     background-image:
         linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
     background-size: 28px 28px;
-    color: var(--text);
-    font-family: 'Share Tech Mono', monospace;
     min-height: 100dvh;
     padding: 8px;
 }
@@ -33,7 +39,7 @@ body {
     position: sticky;
     top: 0;
     z-index: 20;
-    background: rgba(0, 0, 0, 0.94);
+    background: rgba(0, 0, 0, 0.96);
     border: 1px solid var(--cyan-dim);
     border-left: 3px solid var(--cyan);
     padding: 8px 10px;
@@ -131,7 +137,8 @@ button:hover {
 .isr-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 8px;
+    gap: 10px;
+    touch-action: pan-y;
 }
 
 @media (min-width: 1800px) {
@@ -146,17 +153,29 @@ button:hover {
     }
 }
 
-@media (max-width: 560px) {
+/* Mobiele optimalisatie: extra duimruimte naast video's om soepel te scrollen */
+@media (max-width: 600px) {
+    body {
+        padding: 6px 14px 28px 6px;
+    }
+
     .hud-controls {
         grid-template-columns: 1fr auto;
     }
 
     #search-input {
         grid-column: 1 / -1;
+        font-size: 16px; /* Voorkomt automatisch inzoomen op iPhone */
+    }
+
+    select {
+        font-size: 16px;
     }
 
     .isr-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
+        padding-right: 10px;
     }
 }
 
@@ -166,13 +185,13 @@ button:hover {
     border: 1px solid rgba(0, 240, 255, 0.22);
     display: flex;
     flex-direction: column;
+    touch-action: pan-y;
 }
 
 .target-card.live {
     border-color: var(--green);
 }
 
-/* Militaire HUD hoekmarkers */
 .target-card::before,
 .target-card::after {
     content: "";
@@ -202,10 +221,10 @@ button:hover {
     justify-content: space-between;
     align-items: center;
     gap: 6px;
-    padding: 4px 7px;
+    padding: 5px 8px;
     background: #02060a;
     border-bottom: 1px solid rgba(0, 240, 255, 0.16);
-    font-size: 0.7rem;
+    font-size: 0.72rem;
 }
 
 .sector-tag {
@@ -222,11 +241,31 @@ button:hover {
     text-align: right;
 }
 
+.stop-node-btn {
+    min-height: 24px;
+    padding: 1px 7px;
+    font-size: 0.72rem;
+    color: var(--danger);
+    border-color: rgba(255, 59, 92, 0.5);
+    display: none;
+}
+
+.target-card.live .stop-node-btn {
+    display: inline-block;
+}
+
+.stop-node-btn:hover {
+    background: var(--danger);
+    color: #ffffff;
+    border-color: var(--danger);
+}
+
 .viewport {
     position: relative;
     padding-bottom: 56.25%;
     height: 0;
     background: #000000;
+    touch-action: pan-y;
 }
 
 .viewport iframe {
@@ -247,6 +286,7 @@ button:hover {
     background: #000000;
     cursor: pointer;
     overflow: hidden;
+    touch-action: pan-y;
 }
 
 .engage-trigger img {
@@ -256,6 +296,7 @@ button:hover {
     display: block;
     opacity: 0.6;
     filter: contrast(1.08);
+    pointer-events: none;
 }
 
 .engage-trigger:hover img {
@@ -269,19 +310,20 @@ button:hover {
     background: rgba(0, 0, 0, 0.85);
     color: var(--cyan);
     border: 1px solid var(--cyan);
-    padding: 2px 7px;
-    font-size: 0.68rem;
+    padding: 3px 8px;
+    font-size: 0.7rem;
     letter-spacing: 1px;
+    pointer-events: none;
 }
 
 .card-ftr {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 3px 7px;
+    padding: 4px 8px;
     background: #000000;
     border-top: 1px solid rgba(0, 240, 255, 0.12);
-    font-size: 0.64rem;
+    font-size: 0.66rem;
     color: var(--muted);
 }
 
