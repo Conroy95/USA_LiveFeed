@@ -33,4 +33,137 @@ const feeds = [
     { id: "Zj0pXlq2-jI", code: "WY-12", title: "Town Square Northeast", city: "Jackson", state: "Wyoming", lat: 43.481, lon: -110.760 },
     { id: "gicEyI_T8Hk", code: "WY-13", title: "Downtown Laramie Cam", city: "Laramie", state: "Wyoming", lat: 41.311, lon: -105.591 },
     { id: "j-0fhrHzEiM", code: "WY-14", title: "Grand Teton View (EGVB)", city: "Moose", state: "Wyoming", lat: 43.658, lon: -110.716 },
-    { id: "7Li473oJI30", code: "WY-15", title: "Lost Creek Ranch", city: "Moose", state: "Wyoming", lat: 43.766, lon: -110.
+    { id: "7Li473oJI30", code: "WY-15", title: "Lost Creek Ranch", city: "Moose", state: "Wyoming", lat: 43.766, lon: -110.578 },
+    { id: "0lPQ2vjNN7E", code: "WY-16", title: "Snake River Cabins", city: "Moose", state: "Wyoming", lat: 43.655, lon: -110.718 },
+    { id: "DyvzXyJ_fVg", code: "WY-17", title: "Togwotee Mountain Lodge", city: "Moran", state: "Wyoming", lat: 43.752, lon: -110.080 }
+];
+
+const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const MAX_ACTIVE = isMobile ? 2 : 6;
+
+const grid = document.getElementById("grid");
+const searchInput = document.getElementById("search-input");
+const sectorSelect = document.getElementById("sector-select");
+const standbyBtn = document.getElementById("standby-btn");
+const statusBadge = document.getElementById("status-badge");
+
+function updateStatus() {
+    const total = grid.querySelectorAll(".target-card").length;
+    const live = grid.querySelectorAll(".target-card.live").length;
+    statusBadge.textContent = `${String(total).padStart(2, "0")} TARGETS // ${live}/${MAX_ACTIVE} LIVE`;
+}
+
+function buildThumbnail(feed) {
+    return `
+        <button type="button" class="engage-trigger" title="Engage muted live feed">
+            <img src="https://i.ytimg.com/vi/${feed.id}/hqdefault.jpg" alt="${feed.title}" loading="lazy" decoding="async">
+            <span class="engage-badge">▶ ENGAGE [MUTE]</span>
+        </button>
+    `;
+}
+
+function setStandby(card, feed) {
+    const frame = card.querySelector("iframe");
+    if (frame) {
+        frame.src = "about:blank";
+        frame.remove();
+    }
+    card.classList.remove("live");
+    const statusText = card.querySelector(".live-state");
+    if (statusText) statusText.textContent = "STANDBY // MUTE";
+
+    const vp = card.querySelector(".viewport");
+    vp.innerHTML = buildThumbnail(feed);
+    vp.querySelector(".engage-trigger").addEventListener("click", () => engageFeed(card, feed));
+    updateStatus();
+}
+
+function engageFeed(card, feed) {
+    const vp = card.querySelector(".viewport");
+    if (!vp || vp.querySelector("iframe")) return;
+
+    const liveCards = [...grid.querySelectorAll(".target-card.live")];
+    while (liveCards.length >= MAX_ACTIVE) {
+        const oldest = liveCards.shift();
+        const oldestFeed = feeds.find((f) => f.id === oldest.dataset.id);
+        if (oldestFeed) setStandby(oldest, oldestFeed);
+    }
+
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://www.youtube.com/embed/${feed.id}?autoplay=1&mute=1&playsinline=1&rel=0`;
+    iframe.title = feed.title;
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    iframe.allowFullscreen = true;
+
+    vp.innerHTML = "";
+    vp.appendChild(iframe);
+    card.classList.add("live");
+
+    const statusText = card.querySelector(".live-state");
+    if (statusText) statusText.textContent = "● LIVE // MUTE";
+    updateStatus();
+}
+
+function render() {
+    grid.querySelectorAll("iframe").forEach((f) => {
+        f.src = "about:blank";
+        f.remove();
+    });
+    grid.innerHTML = "";
+
+    const query = searchInput.value.trim().toLowerCase();
+    const sector = sectorSelect.value;
+
+    const matches = feeds.filter((f) => {
+        const matchesSector = sector === "ALL" || f.state === sector;
+        if (!matchesSector) return false;
+        if (!query) return true;
+        return (
+            f.title.toLowerCase().includes(query) ||
+            f.city.toLowerCase().includes(query) ||
+            f.state.toLowerCase().includes(query) ||
+            f.code.toLowerCase().includes(query)
+        );
+    });
+
+    if (matches.length === 0) {
+        grid.innerHTML = `<div class="empty-msg">NO TARGETS MATCHING QUERY</div>`;
+        updateStatus();
+        return;
+    }
+
+    const frag = document.createDocumentFragment();
+
+    matches.forEach((feed) => {
+        const card = document.createElement("article");
+        card.className = "target-card";
+        card.dataset.id = feed.id;
+
+        const coords = `${feed.lat.toFixed(2)}N ${Math.abs(feed.lon).toFixed(2)}W`;
+        card.innerHTML = `
+            <div class="card-hdr">
+                <span class="sector-tag">[${feed.code}] ${feed.city.toUpperCase()}</span>
+                <span class="target-name" title="${feed.title}">${feed.title}</span>
+            </div>
+            <div class="viewport">
+                ${buildThumbnail(feed)}
+            </div>
+            <div class="card-ftr">
+                <span>${coords}</span>
+                <span class="live-state">STANDBY // MUTE</span>
+            </div>
+        `;
+
+        card.querySelector(".engage-trigger").addEventListener("click", () => engageFeed(card, feed));
+        frag.appendChild(card);
+    });
+
+    grid.appendChild(frag);
+    updateStatus();
+}
+
+searchInput.addEventListener("input", render);
+sectorSelect.addEventListener("change", render);
+standbyBtn.addEventListener("click", render);
+
+render();
