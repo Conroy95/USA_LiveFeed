@@ -3,93 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S. // USA Camera Map</title>
+    <title>J.A.R.V.I.S. // TACTICAL COMMAND</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header class="hud-top">
-        <div class="brand">
-            <span class="dot"></span>
+    <header class="tactical-bar">
+        <div class="brand-block">
+            <div class="reticle"></div>
             <div>
-                <div class="sub">J.A.R.V.I.S. // LOW-POWER GRID</div>
-                <h1 id="count-label">0 CAMERA'S</h1>
+                <div class="sys-tag">J.A.R.V.I.S. // CONUS ISR MATRIX</div>
+                <div class="title-row">
+                    <h1>TACTICAL SURVEILLANCE</h1>
+                    <span id="feed-count" class="stat-pill">00 FEEDS</span>
+                </div>
             </div>
         </div>
 
-        <div class="filters">
-            <select id="display-mode" aria-label="Schermindeling">
-                <option value="single">1 scherm</option>
-                <option value="dual-left">2 schermen — Links (Kaart)</option>
-                <option value="dual-right">2 schermen — Rechts (Feed)</option>
-            </select>
+        <div class="ctrl-strip">
+            <label for="sector-filter">
+                SECTOR
+                <select id="sector-filter">
+                    <option value="ALL">ALL SECTORS</option>
+                    <option value="Arizona">ARIZONA</option>
+                    <option value="California">CALIFORNIA</option>
+                    <option value="Colorado">COLORADO</option>
+                    <option value="Idaho">IDAHO</option>
+                    <option value="Montana">MONTANA</option>
+                    <option value="South Dakota">SOUTH DAKOTA</option>
+                    <option value="Utah">UTAH</option>
+                    <option value="Wyoming">WYOMING</option>
+                </select>
+            </label>
 
-            <select id="state-select" aria-label="Filter op staat">
-                <option value="ALL">Alle staten</option>
-                <option value="Arizona">Arizona</option>
-                <option value="California">California</option>
-                <option value="Colorado">Colorado</option>
-                <option value="Idaho">Idaho</option>
-                <option value="Montana">Montana</option>
-                <option value="South Dakota">South Dakota</option>
-                <option value="Utah">Utah</option>
-                <option value="Wyoming">Wyoming</option>
-            </select>
+            <label for="sort-order">
+                SORT
+                <select id="sort-order">
+                    <option value="location">STATE / CITY</option>
+                    <option value="west-east">WEST ➔ EAST</option>
+                </select>
+            </label>
+
+            <label id="screen-role-wrap" for="screen-role">
+                DISPLAY
+                <select id="screen-role">
+                    <option value="single">SINGLE CONSOLE</option>
+                    <option value="dual-left">DUAL // LEFT (01–19)</option>
+                    <option value="dual-right">DUAL // RIGHT (20–37)</option>
+                </select>
+            </label>
+
+            <label id="grid-density-wrap" for="grid-density">
+                DENSITY
+                <select id="grid-density">
+                    <option value="auto">AUTO</option>
+                    <option value="4">4-COL</option>
+                    <option value="5">5-COL</option>
+                    <option value="6">6-COL</option>
+                    <option value="8">8-COL</option>
+                </select>
+            </label>
+
+            <button id="standby-btn" type="button">STANDBY ALL</button>
         </div>
     </header>
 
-    <main id="workspace" class="workspace mode-single">
-        <section class="map-wrap" aria-label="Kaart van de westelijke Verenigde Staten">
-            <svg id="usa-map" viewBox="0 0 800 540" role="img" aria-label="Overzichtskaart camera locaties">
-                <rect x="0" y="0" width="800" height="540" class="sea"></rect>
-
-                <!-- Globale staatsgrenzen (westelijke VS) -->
-                <path class="state-shape" data-state="Montana" d="M 270 40 L 545 40 L 535 155 L 395 145 L 385 110 L 270 95 Z"></path>
-                <path class="state-shape" data-state="Idaho" d="M 270 95 L 385 110 L 395 145 L 365 255 L 220 235 L 245 155 Z"></path>
-                <path class="state-shape" data-state="Wyoming" d="M 395 145 L 535 155 L 530 265 L 375 255 Z"></path>
-                <path class="state-shape" data-state="South Dakota" d="M 545 120 L 695 120 L 695 215 L 540 215 Z"></path>
-                <path class="state-shape" data-state="California" d="M 110 175 L 220 190 L 205 280 L 295 415 L 265 465 L 145 390 L 95 255 Z"></path>
-                <path class="state-shape" data-state="Utah" d="M 295 245 L 405 255 L 395 385 L 285 375 Z"></path>
-                <path class="state-shape" data-state="Colorado" d="M 405 265 L 565 270 L 565 385 L 395 385 Z"></path>
-                <path class="state-shape" data-state="Arizona" d="M 285 375 L 395 385 L 385 505 L 265 465 Z"></path>
-
-                <g class="state-labels">
-                    <text x="410" y="95">MONTANA</text>
-                    <text x="275" y="185">IDAHO</text>
-                    <text x="445" y="212">WYOMING</text>
-                    <text x="565" y="170">SOUTH DAKOTA</text>
-                    <text x="135" y="310">CALIFORNIA</text>
-                    <text x="325" y="325">UTAH</text>
-                    <text x="445" y="332">COLORADO</text>
-                    <text x="305" y="440">ARIZONA</text>
-                </g>
-
-                <g id="markers"></g>
-            </svg>
-            <div id="hover-info" class="hover-info">Kies een camera op de kaart of uit de lijst</div>
-        </section>
-
-        <aside class="player-panel">
-            <div id="player-empty" class="player-empty">
-                Geen stream actief — tik op een punt om te laden (bespaart batterij en data).
-            </div>
-
-            <div id="player-active" class="player-active" hidden>
-                <div class="player-meta">
-                    <div>
-                        <div id="cam-loc" class="cam-loc"></div>
-                        <div id="cam-title" class="cam-title"></div>
-                    </div>
-                    <div class="player-btns">
-                        <a id="cam-yt" href="#" target="_blank" rel="noopener">YT</a>
-                        <button id="close-cam" type="button">STOP</button>
-                    </div>
-                </div>
-                <div id="frame-wrap" class="frame-wrap"></div>
-            </div>
-
-            <ul id="cam-list" class="cam-list"></ul>
-        </aside>
-    </main>
+    <main id="matrix" class="matrix cols-auto"></main>
 
     <script src="script.js"></script>
 </body>
