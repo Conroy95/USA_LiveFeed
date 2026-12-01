@@ -3,71 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S. // TACTICAL COMMAND</title>
+    <title>J.A.R.V.I.S. // TACTICAL ISR COMMAND</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header class="tactical-bar">
-        <div class="brand-block">
-            <div class="reticle"></div>
-            <div>
-                <div class="sys-tag">J.A.R.V.I.S. // CONUS ISR MATRIX</div>
-                <div class="title-row">
-                    <h1>TACTICAL SURVEILLANCE</h1>
-                    <span id="feed-count" class="stat-pill">00 FEEDS</span>
+    <header class="hud-bar">
+        <div class="hud-top">
+            <div class="hud-id">
+                <span class="pulse-dot"></span>
+                <div>
+                    <div class="hud-sub">CONUS SAT-LINK // CLASSIFIED</div>
+                    <h1>J.A.R.V.I.S. ISR</h1>
                 </div>
             </div>
+            <div class="hud-status" id="status-badge">00 TARGETS // 0 LIVE</div>
         </div>
 
-        <div class="ctrl-strip">
-            <label for="sector-filter">
-                SECTOR
-                <select id="sector-filter">
-                    <option value="ALL">ALL SECTORS</option>
-                    <option value="Arizona">ARIZONA</option>
-                    <option value="California">CALIFORNIA</option>
-                    <option value="Colorado">COLORADO</option>
-                    <option value="Idaho">IDAHO</option>
-                    <option value="Montana">MONTANA</option>
-                    <option value="South Dakota">SOUTH DAKOTA</option>
-                    <option value="Utah">UTAH</option>
-                    <option value="Wyoming">WYOMING</option>
-                </select>
-            </label>
-
-            <label for="sort-order">
-                SORT
-                <select id="sort-order">
-                    <option value="location">STATE / CITY</option>
-                    <option value="west-east">WEST ➔ EAST</option>
-                </select>
-            </label>
-
-            <label id="screen-role-wrap" for="screen-role">
-                DISPLAY
-                <select id="screen-role">
-                    <option value="single">SINGLE CONSOLE</option>
-                    <option value="dual-left">DUAL // LEFT (01–19)</option>
-                    <option value="dual-right">DUAL // RIGHT (20–37)</option>
-                </select>
-            </label>
-
-            <label id="grid-density-wrap" for="grid-density">
-                DENSITY
-                <select id="grid-density">
-                    <option value="auto">AUTO</option>
-                    <option value="4">4-COL</option>
-                    <option value="5">5-COL</option>
-                    <option value="6">6-COL</option>
-                    <option value="8">8-COL</option>
-                </select>
-            </label>
-
-            <button id="standby-btn" type="button">STANDBY ALL</button>
+        <div class="hud-controls">
+            <input
+                type="search"
+                id="search-input"
+                placeholder="SEARCH TARGET, CITY, STATE..."
+                autocomplete="off"
+                aria-label="Zoek camera"
+            >
+            <select id="sector-select" aria-label="Filter op sector">
+                <option value="ALL">ALL SECTORS</option>
+                <option value="Arizona">ARIZONA</option>
+                <option value="California">CALIFORNIA</option>
+                <option value="Colorado">COLORADO</option>
+                <option value="Idaho">IDAHO</option>
+                <option value="Montana">MONTANA</option>
+                <option value="South Dakota">SOUTH DAKOTA</option>
+                <option value="Utah">UTAH</option>
+                <option value="Wyoming">WYOMING</option>
+            </select>
+            <button id="standby-btn" type="button">STANDBY</button>
         </div>
     </header>
 
-    <main id="matrix" class="matrix cols-auto"></main>
+    <main id="grid" class="isr-grid"></main>
 
     <script src="script.js"></script>
 </body>
