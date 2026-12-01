@@ -3,25 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S. // USA Map Command</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <title>J.A.R.V.I.S. // USA Camera Map</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header class="hud-top">
         <div class="brand">
-            <span class="arc"></span>
+            <span class="dot"></span>
             <div>
-                <div class="sub">J.A.R.V.I.S. // USA MAP GRID</div>
+                <div class="sub">J.A.R.V.I.S. // LOW-POWER GRID</div>
                 <h1 id="count-label">0 CAMERA'S</h1>
             </div>
         </div>
 
         <div class="filters">
             <select id="display-mode" aria-label="Schermindeling">
-                <option value="single">1 scherm (Kaart + Feed)</option>
-                <option value="dual-left">2 schermen — Links (Kaart &amp; Lijst)</option>
-                <option value="dual-right">2 schermen — Rechts (Live Feed)</option>
+                <option value="single">1 scherm</option>
+                <option value="dual-left">2 schermen — Links (Kaart)</option>
+                <option value="dual-right">2 schermen — Rechts (Feed)</option>
             </select>
 
             <select id="state-select" aria-label="Filter op staat">
@@ -35,19 +34,46 @@
                 <option value="Utah">Utah</option>
                 <option value="Wyoming">Wyoming</option>
             </select>
-
-            <button id="fit-btn" type="button">VOLLEDIGE KAART</button>
         </div>
     </header>
 
     <main id="workspace" class="workspace mode-single">
-        <div id="map" class="map-box"></div>
+        <section class="map-wrap" aria-label="Kaart van de westelijke Verenigde Staten">
+            <svg id="usa-map" viewBox="0 0 800 540" role="img" aria-label="Overzichtskaart camera locaties">
+                <rect x="0" y="0" width="800" height="540" class="sea"></rect>
 
-        <aside id="player-panel" class="player-panel" aria-live="polite">
-            <div class="player-empty" id="player-empty">
-                Tik op een camera-marker op de kaart of kies een feed uit de lijst om live te kijken.
+                <!-- Globale staatsgrenzen (westelijke VS) -->
+                <path class="state-shape" data-state="Montana" d="M 270 40 L 545 40 L 535 155 L 395 145 L 385 110 L 270 95 Z"></path>
+                <path class="state-shape" data-state="Idaho" d="M 270 95 L 385 110 L 395 145 L 365 255 L 220 235 L 245 155 Z"></path>
+                <path class="state-shape" data-state="Wyoming" d="M 395 145 L 535 155 L 530 265 L 375 255 Z"></path>
+                <path class="state-shape" data-state="South Dakota" d="M 545 120 L 695 120 L 695 215 L 540 215 Z"></path>
+                <path class="state-shape" data-state="California" d="M 110 175 L 220 190 L 205 280 L 295 415 L 265 465 L 145 390 L 95 255 Z"></path>
+                <path class="state-shape" data-state="Utah" d="M 295 245 L 405 255 L 395 385 L 285 375 Z"></path>
+                <path class="state-shape" data-state="Colorado" d="M 405 265 L 565 270 L 565 385 L 395 385 Z"></path>
+                <path class="state-shape" data-state="Arizona" d="M 285 375 L 395 385 L 385 505 L 265 465 Z"></path>
+
+                <g class="state-labels">
+                    <text x="410" y="95">MONTANA</text>
+                    <text x="275" y="185">IDAHO</text>
+                    <text x="445" y="212">WYOMING</text>
+                    <text x="565" y="170">SOUTH DAKOTA</text>
+                    <text x="135" y="310">CALIFORNIA</text>
+                    <text x="325" y="325">UTAH</text>
+                    <text x="445" y="332">COLORADO</text>
+                    <text x="305" y="440">ARIZONA</text>
+                </g>
+
+                <g id="markers"></g>
+            </svg>
+            <div id="hover-info" class="hover-info">Kies een camera op de kaart of uit de lijst</div>
+        </section>
+
+        <aside class="player-panel">
+            <div id="player-empty" class="player-empty">
+                Geen stream actief — tik op een punt om te laden (bespaart batterij en data).
             </div>
-            <div class="player-active" id="player-active" hidden>
+
+            <div id="player-active" class="player-active" hidden>
                 <div class="player-meta">
                     <div>
                         <div id="cam-loc" class="cam-loc"></div>
@@ -55,16 +81,16 @@
                     </div>
                     <div class="player-btns">
                         <a id="cam-yt" href="#" target="_blank" rel="noopener">YT</a>
-                        <button id="close-cam" type="button">✕</button>
+                        <button id="close-cam" type="button">STOP</button>
                     </div>
                 </div>
-                <div class="frame-wrap" id="frame-wrap"></div>
+                <div id="frame-wrap" class="frame-wrap"></div>
             </div>
+
             <ul id="cam-list" class="cam-list"></ul>
         </aside>
     </main>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
