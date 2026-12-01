@@ -144,6 +144,7 @@ function render() {
             <div class="card-hdr">
                 <span class="sector-tag">[${feed.code}] ${feed.city.toUpperCase()}</span>
                 <span class="target-name" title="${feed.title}">${feed.title}</span>
+                <button type="button" class="stop-node-btn" title="Zet op standby">✕</button>
             </div>
             <div class="viewport">
                 ${buildThumbnail(feed)}
@@ -155,6 +156,7 @@ function render() {
         `;
 
         card.querySelector(".engage-trigger").addEventListener("click", () => engageFeed(card, feed));
+        card.querySelector(".stop-node-btn").addEventListener("click", () => setStandby(card, feed));
         frag.appendChild(card);
     });
 
