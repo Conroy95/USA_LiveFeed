@@ -40,19 +40,20 @@ const cams = [
 
 const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
-const map = L.map("map", { zoomControl: true }).setView([40.5, -111.5], 5);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
-    maxZoom: 18
-}).addTo(map);
+// Coördinaten omzetten naar SVG (lon -125..-102, lat 32..49)
+function toSvgPoint(lat, lon) {
+    const x = ((lon - (-125)) / (-102 - (-125))) * 680 + 70;
+    const y = (1 - (lat - 32) / (49 - 32)) * 450 + 40;
+    return { x, y };
+}
 
-const markerLayer = L.layerGroup().addTo(map);
 const workspace = document.getElementById("workspace");
 const displayModeSelect = document.getElementById("display-mode");
 const stateSelect = document.getElementById("state-select");
-const fitBtn = document.getElementById("fit-btn");
 const countLabel = document.getElementById("count-label");
+const markersGroup = document.getElementById("markers");
 const camListEl = document.getElementById("cam-list");
+const hoverInfo = document.getElementById("hover-info");
 const playerEmpty = document.getElementById("player-empty");
 const playerActive = document.getElementById("player-active");
 const frameWrap = document.getElementById("frame-wrap");
@@ -61,17 +62,16 @@ const camTitleEl = document.getElementById("cam-title");
 const camYtEl = document.getElementById("cam-yt");
 const closeCamBtn = document.getElementById("close-cam");
 
-const channel = "BroadcastChannel" in window ? new BroadcastChannel("jarvis_dual_screen") : null;
+const channel = "BroadcastChannel" in window ? new BroadcastChannel("jarvis_low_power_grid") : null;
 let activeId = null;
 
 function applyDisplayMode(mode) {
-    const effectiveMode = isMobile ? "single" : mode;
+    const effective = isMobile ? "single" : mode;
     if (isMobile) {
         displayModeSelect.value = "single";
         displayModeSelect.style.display = "none";
     }
-    workspace.className = `workspace mode-${effectiveMode}`;
-    setTimeout(() => map.invalidateSize(), 100);
+    workspace.className = `workspace mode-${effective}`;
 }
 
 function stopStream(broadcast = true) {
@@ -80,16 +80,15 @@ function stopStream(broadcast = true) {
     playerActive.hidden = true;
     playerEmpty.hidden = false;
     document.querySelectorAll(".cam-item").forEach((el) => el.classList.remove("active"));
-    if (broadcast && channel) {
-        channel.postMessage({ type: "stop" });
-    }
+    document.querySelectorAll(".cam-pin").forEach((el) => el.classList.remove("active"));
+    if (broadcast && channel) channel.postMessage({ type: "stop" });
 }
 
 function selectCam(cam, broadcast = true) {
     activeId = cam.id;
     playerEmpty.hidden = true;
     playerActive.hidden = false;
-    camLocEl.textContent = `${cam.state.toUpperCase()} // ${cam.city.toUpperCase()}`;
+    camLocEl.textContent = `${cam.state.toUpperCase()} — ${cam.city.toUpperCase()}`;
     camTitleEl.textContent = cam.title;
     camYtEl.href = `https://www.youtube.com/watch?v=${cam.id}`;
 
@@ -105,55 +104,62 @@ function selectCam(cam, broadcast = true) {
     document.querySelectorAll(".cam-item").forEach((el) => {
         el.classList.toggle("active", el.dataset.id === cam.id);
     });
+    document.querySelectorAll(".cam-pin").forEach((el) => {
+        el.classList.toggle("active", el.dataset.id === cam.id);
+    });
 
-    if (broadcast && channel) {
-        channel.postMessage({ type: "select", camId: cam.id });
-    }
+    if (broadcast && channel) channel.postMessage({ type: "select", camId: cam.id });
 }
 
-function renderAll() {
-    const selected = stateSelect.value;
-    const list = cams
-        .filter((c) => selected === "ALL" || c.state === selected)
-        .sort((a, b) => a.state.localeCompare(b.state) || a.city.localeCompare(b.city) || a.title.localeCompare(b.title));
+function highlightStateShape(selectedState) {
+    document.querySelectorAll(".state-shape").forEach((shape) => {
+        shape.classList.toggle("highlighted", selectedState !== "ALL" && shape.dataset.state === selectedState);
+    });
+}
 
-    countLabel.textContent = `${list.length} CAMERA'S`;
-    markerLayer.clearLayers();
+function render() {
+    const selectedState = stateSelect.value;
+    highlightStateShape(selectedState);
+
+    const filtered = cams
+        .filter((c) => selectedState === "ALL" || c.state === selectedState)
+        .sort((a, b) =>
+            a.state.localeCompare(b.state) ||
+            a.city.localeCompare(b.city) ||
+            a.title.localeCompare(b.title)
+        );
+
+    countLabel.textContent = `${filtered.length} CAMERA'S`;
+    markersGroup.innerHTML = "";
     camListEl.innerHTML = "";
 
-    const bounds = [];
+    filtered.forEach((cam, idx) => {
+        const pt = toSvgPoint(cam.lat, cam.lon);
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", pt.x.toFixed(1));
+        circle.setAttribute("cy", pt.y.toFixed(1));
+        circle.setAttribute("r", "6");
+        circle.setAttribute("class", "cam-pin" + (cam.id === activeId ? " active" : ""));
+        circle.dataset.id = cam.id;
 
-    list.forEach((cam) => {
-        bounds.push([cam.lat, cam.lon]);
-
-        const marker = L.circleMarker([cam.lat, cam.lon], {
-            radius: 7,
-            color: "#00f0ff",
-            weight: 2,
-            fillColor: "#ffb830",
-            fillOpacity: 0.9
-        });
-        marker.bindTooltip(`${cam.city} — ${cam.title}`);
-        marker.on("click", () => {
+        const labelText = `${cam.city}, ${cam.state} — ${cam.title}`;
+        circle.addEventListener("mouseenter", () => { hoverInfo.textContent = labelText; });
+        circle.addEventListener("click", () => {
+            hoverInfo.textContent = labelText;
             selectCam(cam, true);
-            map.panTo([cam.lat, cam.lon]);
         });
-        marker.addTo(markerLayer);
+        markersGroup.appendChild(circle);
 
         const li = document.createElement("li");
         li.className = "cam-item" + (cam.id === activeId ? " active" : "");
         li.dataset.id = cam.id;
-        li.innerHTML = `<span>${cam.title}</span><small>${cam.city}, ${cam.state}</small>`;
+        li.innerHTML = `<span>${idx + 1}. ${cam.title}</span><small>${cam.city}</small>`;
         li.addEventListener("click", () => {
+            hoverInfo.textContent = labelText;
             selectCam(cam, true);
-            map.setView([cam.lat, cam.lon], Math.max(map.getZoom(), 7));
         });
         camListEl.appendChild(li);
     });
-
-    if (bounds.length > 0) {
-        map.fitBounds(bounds, { padding: [24, 24] });
-    }
 }
 
 if (channel) {
@@ -161,30 +167,25 @@ if (channel) {
         const msg = event.data;
         if (!msg) return;
         if (msg.type === "select") {
-            const found = cams.find((c) => c.id === msg.camId);
-            if (found) selectCam(found, false);
+            const cam = cams.find((c) => c.id === msg.camId);
+            if (cam) selectCam(cam, false);
         } else if (msg.type === "stop") {
             stopStream(false);
         } else if (msg.type === "state") {
             stateSelect.value = msg.state;
             stopStream(false);
-            renderAll();
+            render();
         }
     };
 }
 
-displayModeSelect.addEventListener("change", (e) => {
-    applyDisplayMode(e.target.value);
-});
-
+displayModeSelect.addEventListener("change", (e) => applyDisplayMode(e.target.value));
 stateSelect.addEventListener("change", () => {
     stopStream(true);
-    renderAll();
+    render();
     if (channel) channel.postMessage({ type: "state", state: stateSelect.value });
 });
-
-fitBtn.addEventListener("click", renderAll);
 closeCamBtn.addEventListener("click", () => stopStream(true));
 
 applyDisplayMode("single");
-renderAll();
+render();
