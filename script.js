@@ -1,4 +1,4 @@
-const cams = [
+const feeds = [
     { id: "-UCI4W_6wAI", title: "Kingman BNSF West RailCam", city: "Kingman", state: "Arizona", lat: 35.189, lon: -114.053 },
     { id: "h8-J3JGU7g4", title: "Kingman BNSF PTZ RailCam", city: "Kingman", state: "Arizona", lat: 35.190, lon: -114.052 },
     { id: "pofGnqJbCBY", title: "Big Bear Lake Live", city: "Big Bear Lake", state: "California", lat: 34.243, lon: -116.911 },
@@ -39,153 +39,142 @@ const cams = [
 ];
 
 const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const MAX_ACTIVE = isMobile ? 2 : 6;
 
-// Coördinaten omzetten naar SVG (lon -125..-102, lat 32..49)
-function toSvgPoint(lat, lon) {
-    const x = ((lon - (-125)) / (-102 - (-125))) * 680 + 70;
-    const y = (1 - (lat - 32) / (49 - 32)) * 450 + 40;
-    return { x, y };
+const matrix = document.getElementById("matrix");
+const sectorFilter = document.getElementById("sector-filter");
+const sortOrder = document.getElementById("sort-order");
+const screenRole = document.getElementById("screen-role");
+const gridDensity = document.getElementById("grid-density");
+const feedCount = document.getElementById("feed-count");
+const standbyBtn = document.getElementById("standby-btn");
+
+if (isMobile) {
+    screenRole.value = "single";
+    document.getElementById("screen-role-wrap").style.display = "none";
+    document.getElementById("grid-density-wrap").style.display = "none";
 }
 
-const workspace = document.getElementById("workspace");
-const displayModeSelect = document.getElementById("display-mode");
-const stateSelect = document.getElementById("state-select");
-const countLabel = document.getElementById("count-label");
-const markersGroup = document.getElementById("markers");
-const camListEl = document.getElementById("cam-list");
-const hoverInfo = document.getElementById("hover-info");
-const playerEmpty = document.getElementById("player-empty");
-const playerActive = document.getElementById("player-active");
-const frameWrap = document.getElementById("frame-wrap");
-const camLocEl = document.getElementById("cam-loc");
-const camTitleEl = document.getElementById("cam-title");
-const camYtEl = document.getElementById("cam-yt");
-const closeCamBtn = document.getElementById("close-cam");
+function updateCount() {
+    const total = matrix.querySelectorAll(".feed-node").length;
+    const live = matrix.querySelectorAll(".feed-node.live").length;
+    feedCount.textContent = `${String(total).padStart(2, "0")} FEEDS // ${live}/${MAX_ACTIVE} LIVE`;
+}
 
-const channel = "BroadcastChannel" in window ? new BroadcastChannel("jarvis_low_power_grid") : null;
-let activeId = null;
-
-function applyDisplayMode(mode) {
-    const effective = isMobile ? "single" : mode;
-    if (isMobile) {
-        displayModeSelect.value = "single";
-        displayModeSelect.style.display = "none";
+function deactivateNode(node) {
+    if (!node) return;
+    const frame = node.querySelector("iframe");
+    if (frame) {
+        frame.src = "about:blank";
+        frame.remove();
     }
-    workspace.className = `workspace mode-${effective}`;
+    node.classList.remove("live");
+    const vp = node.querySelector(".viewport");
+    const id = node.dataset.id;
+    const title = node.dataset.title;
+    if (vp && id) {
+        vp.innerHTML = buildStandbyMarkup(id, title);
+        vp.querySelector(".engage-btn").addEventListener("click", () => activateNode(node, { id, title }));
+    }
+    updateCount();
 }
 
-function stopStream(broadcast = true) {
-    activeId = null;
-    frameWrap.innerHTML = "";
-    playerActive.hidden = true;
-    playerEmpty.hidden = false;
-    document.querySelectorAll(".cam-item").forEach((el) => el.classList.remove("active"));
-    document.querySelectorAll(".cam-pin").forEach((el) => el.classList.remove("active"));
-    if (broadcast && channel) channel.postMessage({ type: "stop" });
+function activateNode(node, feed) {
+    const vp = node.querySelector(".viewport");
+    if (!vp || vp.querySelector("iframe")) return;
+
+    const activeNodes = [...matrix.querySelectorAll(".feed-node.live")];
+    while (activeNodes.length >= MAX_ACTIVE) {
+        deactivateNode(activeNodes.shift());
+    }
+
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://www.youtube.com/embed/${feed.id}?autoplay=1&mute=1&playsinline=1&rel=0`;
+    iframe.title = feed.title;
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    iframe.allowFullscreen = true;
+
+    vp.innerHTML = "";
+    vp.appendChild(iframe);
+    node.classList.add("live");
+    updateCount();
 }
 
-function selectCam(cam, broadcast = true) {
-    activeId = cam.id;
-    playerEmpty.hidden = true;
-    playerActive.hidden = false;
-    camLocEl.textContent = `${cam.state.toUpperCase()} — ${cam.city.toUpperCase()}`;
-    camTitleEl.textContent = cam.title;
-    camYtEl.href = `https://www.youtube.com/watch?v=${cam.id}`;
-
-    frameWrap.innerHTML = `
-        <iframe
-            src="https://www.youtube.com/embed/${cam.id}?autoplay=1&mute=1&playsinline=1&rel=0"
-            title="${cam.title}"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen>
-        </iframe>
+function buildStandbyMarkup(id, title) {
+    return `
+        <button type="button" class="engage-btn" title="Engage muted live feed: ${title}">
+            <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${title}" loading="lazy" decoding="async">
+            <span class="hud-tag">ENGAGE [MUTE]</span>
+        </button>
     `;
-
-    document.querySelectorAll(".cam-item").forEach((el) => {
-        el.classList.toggle("active", el.dataset.id === cam.id);
-    });
-    document.querySelectorAll(".cam-pin").forEach((el) => {
-        el.classList.toggle("active", el.dataset.id === cam.id);
-    });
-
-    if (broadcast && channel) channel.postMessage({ type: "select", camId: cam.id });
 }
 
-function highlightStateShape(selectedState) {
-    document.querySelectorAll(".state-shape").forEach((shape) => {
-        shape.classList.toggle("highlighted", selectedState !== "ALL" && shape.dataset.state === selectedState);
+function renderMatrix() {
+    matrix.querySelectorAll("iframe").forEach((f) => {
+        f.src = "about:blank";
+        f.remove();
     });
-}
+    matrix.innerHTML = "";
+    matrix.className = `matrix cols-${isMobile ? "auto" : gridDensity.value}`;
 
-function render() {
-    const selectedState = stateSelect.value;
-    highlightStateShape(selectedState);
+    const sector = sectorFilter.value;
+    let ordered = feeds
+        .filter((f) => sector === "ALL" || f.state === sector)
+        .map((f, idx) => ({ ...f, seq: idx + 1 }));
 
-    const filtered = cams
-        .filter((c) => selectedState === "ALL" || c.state === selectedState)
-        .sort((a, b) =>
+    if (sortOrder.value === "west-east") {
+        ordered.sort((a, b) => a.lon - b.lon);
+    } else {
+        ordered.sort((a, b) =>
             a.state.localeCompare(b.state) ||
             a.city.localeCompare(b.city) ||
             a.title.localeCompare(b.title)
         );
+    }
 
-    countLabel.textContent = `${filtered.length} CAMERA'S`;
-    markersGroup.innerHTML = "";
-    camListEl.innerHTML = "";
+    const role = isMobile ? "single" : screenRole.value;
+    if (role === "dual-left") {
+        ordered = ordered.slice(0, 19);
+    } else if (role === "dual-right") {
+        ordered = ordered.slice(19);
+    }
 
-    filtered.forEach((cam, idx) => {
-        const pt = toSvgPoint(cam.lat, cam.lon);
-        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        circle.setAttribute("cx", pt.x.toFixed(1));
-        circle.setAttribute("cy", pt.y.toFixed(1));
-        circle.setAttribute("r", "6");
-        circle.setAttribute("class", "cam-pin" + (cam.id === activeId ? " active" : ""));
-        circle.dataset.id = cam.id;
+    const frag = document.createDocumentFragment();
 
-        const labelText = `${cam.city}, ${cam.state} — ${cam.title}`;
-        circle.addEventListener("mouseenter", () => { hoverInfo.textContent = labelText; });
-        circle.addEventListener("click", () => {
-            hoverInfo.textContent = labelText;
-            selectCam(cam, true);
-        });
-        markersGroup.appendChild(circle);
+    ordered.forEach((feed, i) => {
+        const node = document.createElement("article");
+        node.className = "feed-node";
+        node.dataset.id = feed.id;
+        node.dataset.title = feed.title;
 
-        const li = document.createElement("li");
-        li.className = "cam-item" + (cam.id === activeId ? " active" : "");
-        li.dataset.id = cam.id;
-        li.innerHTML = `<span>${idx + 1}. ${cam.title}</span><small>${cam.city}</small>`;
-        li.addEventListener("click", () => {
-            hoverInfo.textContent = labelText;
-            selectCam(cam, true);
-        });
-        camListEl.appendChild(li);
+        const coord = `${feed.lat.toFixed(2)}N ${Math.abs(feed.lon).toFixed(2)}W`;
+        node.innerHTML = `
+            <div class="node-hdr">
+                <span class="sector-code">[${String(i + 1).padStart(2, "0")}] ${feed.state.toUpperCase()} // ${feed.city.toUpperCase()}</span>
+                <span class="node-name" title="${feed.title}">${feed.title}</span>
+                <a class="yt-tag" href="https://www.youtube.com/watch?v=${feed.id}" target="_blank" rel="noopener">YT</a>
+            </div>
+            <div class="viewport">
+                ${buildStandbyMarkup(feed.id, feed.title)}
+            </div>
+            <div class="node-ftr">
+                <span>${coord}</span>
+                <span>MUTE</span>
+            </div>
+        `;
+
+        node.querySelector(".engage-btn").addEventListener("click", () => activateNode(node, feed));
+        frag.appendChild(node);
     });
+
+    matrix.appendChild(frag);
+    updateCount();
 }
 
-if (channel) {
-    channel.onmessage = (event) => {
-        const msg = event.data;
-        if (!msg) return;
-        if (msg.type === "select") {
-            const cam = cams.find((c) => c.id === msg.camId);
-            if (cam) selectCam(cam, false);
-        } else if (msg.type === "stop") {
-            stopStream(false);
-        } else if (msg.type === "state") {
-            stateSelect.value = msg.state;
-            stopStream(false);
-            render();
-        }
-    };
-}
+sectorFilter.addEventListener("change", renderMatrix);
+sortOrder.addEventListener("change", renderMatrix);
+screenRole.addEventListener("change", renderMatrix);
+gridDensity.addEventListener("change", renderMatrix);
+standbyBtn.addEventListener("click", renderMatrix);
 
-displayModeSelect.addEventListener("change", (e) => applyDisplayMode(e.target.value));
-stateSelect.addEventListener("change", () => {
-    stopStream(true);
-    render();
-    if (channel) channel.postMessage({ type: "state", state: stateSelect.value });
-});
-closeCamBtn.addEventListener("click", () => stopStream(true));
-
-applyDisplayMode("single");
-render();
+renderMatrix();
