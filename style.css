@@ -1,12 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Rajdhani:wght@600;700&display=swap');
-
 :root {
-    --bg: #040911;
-    --panel: #081524;
-    --cyan: #00f0ff;
-    --amber: #ffb830;
-    --text: #eaf7ff;
-    --muted: #86acc4;
+    --bg: #050a10;
+    --panel: #0b1520;
+    --map-bg: #07111a;
+    --state-fill: #102233;
+    --state-stroke: #294b69;
+    --cyan: #00e5ff;
+    --amber: #ffb703;
+    --text: #eef7fc;
+    --muted: #8aa7bd;
 }
 
 * {
@@ -18,7 +19,7 @@
 body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'Rajdhani', sans-serif;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
@@ -32,7 +33,7 @@ body {
     gap: 10px;
     padding: 10px 14px;
     background: var(--panel);
-    border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+    border-bottom: 1px solid #1d354d;
 }
 
 .brand {
@@ -41,24 +42,21 @@ body {
     gap: 10px;
 }
 
-.arc {
-    width: 18px;
-    height: 18px;
+.dot {
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    border: 2px solid var(--cyan);
-    box-shadow: 0 0 10px var(--cyan);
+    background: var(--cyan);
 }
 
 .sub {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 0.62rem;
-    letter-spacing: 1.5px;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
     color: var(--muted);
 }
 
 h1 {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 0.95rem;
+    font-size: 1rem;
     color: var(--cyan);
 }
 
@@ -71,13 +69,13 @@ h1 {
 select,
 button {
     color-scheme: dark;
-    font-family: 'Rajdhani', sans-serif;
-    font-weight: 700;
-    font-size: 0.92rem;
-    background: #05101b;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: var(--bg);
     color: var(--text);
-    border: 1px solid rgba(0, 240, 255, 0.4);
-    border-radius: 4px;
+    border: 1px solid #2d5375;
+    border-radius: 5px;
     padding: 6px 10px;
     cursor: pointer;
 }
@@ -90,25 +88,25 @@ select:hover {
 .workspace {
     flex: 1;
     display: grid;
-    grid-template-columns: 1fr 400px;
+    grid-template-columns: 1fr 370px;
     min-height: 0;
 }
 
-/* 2 schermen - Links: alleen kaart + lijst */
+/* 2 schermen - Links */
 .workspace.mode-dual-left {
-    grid-template-columns: 1fr 340px;
+    grid-template-columns: 1fr 330px;
 }
 
 .workspace.mode-dual-left .player-active {
     display: none;
 }
 
-/* 2 schermen - Rechts: grote live feed */
+/* 2 schermen - Rechts */
 .workspace.mode-dual-right {
     grid-template-columns: 1fr;
 }
 
-.workspace.mode-dual-right .map-box,
+.workspace.mode-dual-right .map-wrap,
 .workspace.mode-dual-right .cam-list {
     display: none;
 }
@@ -116,40 +114,87 @@ select:hover {
 .workspace.mode-dual-right .player-panel {
     border-left: 0;
     max-height: none;
-    justify-content: center;
 }
 
 .workspace.mode-dual-right .player-active {
-    border-bottom: 0;
-    max-width: 1400px;
+    max-width: 1280px;
     width: 100%;
     margin: 0 auto;
+    border-bottom: 0;
 }
 
-.map-box {
+.map-wrap {
+    background: var(--map-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px;
+    min-height: 50dvh;
+}
+
+#usa-map {
     width: 100%;
     height: 100%;
-    min-height: 55dvh;
-    background: #06101a;
+    max-height: 76dvh;
+}
+
+.sea {
+    fill: var(--map-bg);
+}
+
+.state-shape {
+    fill: var(--state-fill);
+    stroke: var(--state-stroke);
+    stroke-width: 1.5;
+}
+
+.state-shape.highlighted {
+    fill: #16324a;
+    stroke: var(--cyan);
+}
+
+.state-labels text {
+    fill: #678ba6;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    pointer-events: none;
+}
+
+.cam-pin {
+    fill: var(--amber);
+    stroke: var(--bg);
+    stroke-width: 2;
+    cursor: pointer;
+}
+
+.cam-pin.active {
+    fill: var(--cyan);
+}
+
+.hover-info {
+    font-size: 0.9rem;
+    color: var(--muted);
+    padding-top: 8px;
 }
 
 .player-panel {
     background: var(--panel);
-    border-left: 1px solid rgba(0, 240, 255, 0.25);
+    border-left: 1px solid #1d354d;
     display: flex;
     flex-direction: column;
-    max-height: calc(100dvh - 58px);
+    max-height: calc(100dvh - 56px);
     overflow-y: auto;
 }
 
 .player-empty {
-    padding: 16px;
+    padding: 14px;
     color: var(--muted);
-    font-size: 0.95rem;
+    font-size: 0.92rem;
 }
 
 .player-active {
-    border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+    border-bottom: 1px solid #1d354d;
 }
 
 .player-meta {
@@ -161,8 +206,8 @@ select:hover {
 }
 
 .cam-loc {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 700;
     color: var(--amber);
 }
 
@@ -180,9 +225,9 @@ select:hover {
 .player-btns a {
     text-decoration: none;
     color: var(--cyan);
-    border: 1px solid rgba(0, 240, 255, 0.4);
-    border-radius: 4px;
-    padding: 4px 8px;
+    border: 1px solid #2d5375;
+    border-radius: 5px;
+    padding: 5px 8px;
     font-size: 0.85rem;
     font-weight: 700;
 }
@@ -207,29 +252,32 @@ select:hover {
     padding: 8px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
 }
 
 .cam-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     padding: 8px 10px;
-    background: rgba(0, 240, 255, 0.05);
-    border: 1px solid rgba(0, 240, 255, 0.16);
+    background: #071019;
+    border: 1px solid #182e44;
     border-radius: 4px;
     cursor: pointer;
+    font-size: 0.92rem;
 }
 
 .cam-item:hover,
 .cam-item.active {
     border-color: var(--cyan);
-    background: rgba(0, 240, 255, 0.14);
+    background: #0d2133;
 }
 
 .cam-item small {
     color: var(--amber);
-    font-weight: 700;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 @media (max-width: 900px) {
@@ -239,14 +287,17 @@ select:hover {
         grid-template-columns: 1fr;
     }
 
-    .map-box {
-        height: 46dvh;
-        min-height: 280px;
+    .map-wrap {
+        min-height: 40dvh;
+    }
+
+    #usa-map {
+        max-height: 42dvh;
     }
 
     .player-panel {
         max-height: none;
         border-left: 0;
-        border-top: 1px solid rgba(0, 240, 255, 0.25);
+        border-top: 1px solid #1d354d;
     }
 }
