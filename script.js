@@ -13,6 +13,7 @@ const feeds = [
     { id: "M86efCDrI2s", code: "CO-05", title: "Telluride Main Street", city: "Telluride", state: "Colorado", lat: 37.937, lon: -107.812 },
     { id: "W0cQdnoFR3A", code: "ID-01", title: "River Retreat Lodge", city: "Swan Valley", state: "Idaho", lat: 43.453, lon: -111.346 },
     { id: "r-7zA9fAg1c", code: "ID-02", title: "Thistle Dew Cabin", city: "Victor / Driggs", state: "Idaho", lat: 43.602, lon: -111.111 },
+    { id: "9SLt3AT0rXk", code: "KY-01", title: "La Grange Street Running PTZ RailCam", city: "La Grange", state: "Kentucky", lat: 38.407, lon: -85.379 },
     { id: "IvZ22jZgvOI", code: "MT-01", title: "Yellowstone River Cam", city: "Gardiner", state: "Montana", lat: 45.032, lon: -110.706 },
     { id: "p9-dnA-u4fA", code: "SD-01", title: "Deadwood Cam", city: "Deadwood", state: "South Dakota", lat: 44.376, lon: -103.729 },
     { id: "CrsA_VoL7Ac", code: "SD-02", title: "Campbell Street Cam", city: "Rapid City", state: "South Dakota", lat: 44.080, lon: -103.231 },
@@ -135,37 +136,3 @@ function render() {
     const frag = document.createDocumentFragment();
 
     matches.forEach((feed) => {
-        const card = document.createElement("article");
-        card.className = "target-card";
-        card.dataset.id = feed.id;
-
-        const coords = `${feed.lat.toFixed(2)}N ${Math.abs(feed.lon).toFixed(2)}W`;
-        card.innerHTML = `
-            <div class="card-hdr">
-                <span class="sector-tag">[${feed.code}] ${feed.city.toUpperCase()}</span>
-                <span class="target-name" title="${feed.title}">${feed.title}</span>
-                <button type="button" class="stop-node-btn" title="Zet op standby">✕</button>
-            </div>
-            <div class="viewport">
-                ${buildThumbnail(feed)}
-            </div>
-            <div class="card-ftr">
-                <span>${coords}</span>
-                <span class="live-state">STANDBY // MUTE</span>
-            </div>
-        `;
-
-        card.querySelector(".engage-trigger").addEventListener("click", () => engageFeed(card, feed));
-        card.querySelector(".stop-node-btn").addEventListener("click", () => setStandby(card, feed));
-        frag.appendChild(card);
-    });
-
-    grid.appendChild(frag);
-    updateStatus();
-}
-
-searchInput.addEventListener("input", render);
-sectorSelect.addEventListener("change", render);
-standbyBtn.addEventListener("click", render);
-
-render();
