@@ -57,7 +57,13 @@ function updateStatus() {
 function buildThumbnail(feed) {
     return `
         <button type="button" class="engage-trigger" title="Engage muted live feed">
-            <img src="https://i.ytimg.com/vi/${feed.id}/hqdefault.jpg" alt="${feed.title}" loading="lazy" decoding="async">
+            <img
+                src="https://i.ytimg.com/vi/${feed.id}/hqdefault.jpg"
+                onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${feed.id}/mqdefault.jpg';"
+                alt="${feed.title}"
+                loading="lazy"
+                decoding="async"
+            >
             <span class="engage-badge">▶ ENGAGE [MUTE]</span>
         </button>
     `;
@@ -90,10 +96,15 @@ function engageFeed(card, feed) {
         if (oldestFeed) setStandby(oldest, oldestFeed);
     }
 
+    const originParam = window.location.origin && window.location.origin.startsWith("http")
+        ? `&origin=${encodeURIComponent(window.location.origin)}`
+        : "";
+
     const iframe = document.createElement("iframe");
-    iframe.src = `https://www.youtube.com/embed/${feed.id}?autoplay=1&mute=1&playsinline=1&rel=0`;
+    iframe.src = `https://www.youtube.com/embed/${feed.id}?autoplay=1&mute=1&playsinline=1&rel=0${originParam}`;
     iframe.title = feed.title;
-    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
     iframe.allowFullscreen = true;
 
     vp.innerHTML = "";
@@ -136,3 +147,37 @@ function render() {
     const frag = document.createDocumentFragment();
 
     matches.forEach((feed) => {
+        const card = document.createElement("article");
+        card.className = "target-card";
+        card.dataset.id = feed.id;
+
+        const coords = `${feed.lat.toFixed(2)}N ${Math.abs(feed.lon).toFixed(2)}W`;
+        card.innerHTML = `
+            <div class="card-hdr">
+                <span class="sector-tag">[${feed.code}] ${feed.city.toUpperCase()}</span>
+                <span class="target-name" title="${feed.title}">${feed.title}</span>
+                <button type="button" class="stop-node-btn" title="Zet op standby">✕</button>
+            </div>
+            <div class="viewport">
+                ${buildThumbnail(feed)}
+            </div>
+            <div class="card-ftr">
+                <span>${coords}</span>
+                <span class="live-state">STANDBY // MUTE</span>
+            </div>
+        `;
+
+        card.querySelector(".engage-trigger").addEventListener("click", () => engageFeed(card, feed));
+        card.querySelector(".stop-node-btn").addEventListener("click", () => setStandby(card, feed));
+        frag.appendChild(card);
+    });
+
+    grid.appendChild(frag);
+    updateStatus();
+}
+
+searchInput.addEventListener("input", render);
+sectorSelect.addEventListener("change", render);
+standbyBtn.addEventListener("click", render);
+
+render();
